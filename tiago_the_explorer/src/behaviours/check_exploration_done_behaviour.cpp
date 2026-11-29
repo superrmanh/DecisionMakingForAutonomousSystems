@@ -55,7 +55,27 @@ NodeStatus CheckExplorationDoneBehaviour::tick()
 
     // Add your code here
 
+    // Task 1
+    // Complete implementation of a Behaviour that checks whether explorations are conplete.
+    // Retrieve all facts from knowledeg base and thene return success or failure, depending if all obj are found.
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    
+    // Step0--- adding a logger so that we can print messages 
+    const rclcpp::Logger logger = this->node->get_logger();
+
+    //step1--- checking if service is available, this returns a message + failure
+    if (!this->kb_fluent_assertion_client->service_is_ready())
+    {
+        RCLCPP_ERROR(logger,"knowledge base isn't reachable, service not available")
+        return NodeStatus:: FAILURE:
+    }
+
+    //step2 -- checking all tha facts
+    
+
+
+
 }
 
 CreateRosNodePlugin(CheckExplorationDoneBehaviour, "CheckExplorationDoneBehaviour");
