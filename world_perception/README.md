@@ -1,5 +1,10 @@
 # world_perception
 
+## Authors
+- Cristian Alejandro Garcia Mendoza
+- Manh Duong
+- Waleed Mohamed Alzubeir Abubakr
+
 ## Videos
 
 - Task 1 (direct perception): https://youtu.be/ubJXJ7vfauY
