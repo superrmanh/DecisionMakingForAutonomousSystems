@@ -59,23 +59,49 @@ NodeStatus CheckExplorationDoneBehaviour::tick()
     // Complete implementation of a Behaviour that checks whether explorations are conplete.
     // Retrieve all facts from knowledeg base and thene return success or failure, depending if all obj are found.
 
+    //Personal Note:
+    // Task will be split like this:
+    // 1.Check if service is avaialable
+    // 2.Check All the Facts
+    // 3.Collect name of every object that appears
+    // 4.check if all targets have been found
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     
     // Step0--- adding a logger so that we can print messages 
     const rclcpp::Logger logger = this->node->get_logger();
-
+    ////
+    
+    
     //step1--- checking if service is available, this returns a message + failure
     if (!this->kb_fluent_assertion_client->service_is_ready())
     {
-        RCLCPP_ERROR(logger,"knowledge base isn't reachable, service not available")
-        return NodeStatus:: FAILURE:
+        RCLCPP_ERROR(logger,"knowledge base isn't reachable, service not available");
+        return NodeStatus:: FAILURE;
     }
+    ////
 
     //step2 -- checking all tha facts
     
+    //Requesting everyfacts
+    auto request = std::make_shared<robot_swiss_knife_msgs::srv::GetFluentAssertions::Request>();
+    request->name = "";
 
+    // Sending everyfacts
+    auto future = this->kb_fluent_assertion_client->async_send_request(request);
 
+    // if no answer within 5 seconds  then straight up give up. if knowdlege base doesnt answer print an error cancel reuqeuest and return fail
+    if (future.wait_for(5s) != std::future_status::ready)
+    {
+        RCLCPP_ERROR(logger, "KB did not answer");
+        this->kb_fluent_assertion_client->remove_pending_request(future);
+        return NodeStatus::FAILURE;
+    }
 
+    //Take the answer    
+    const auto response = future.get(); 
+    ////
+
+    //step3
 }
 
 CreateRosNodePlugin(CheckExplorationDoneBehaviour, "CheckExplorationDoneBehaviour");
