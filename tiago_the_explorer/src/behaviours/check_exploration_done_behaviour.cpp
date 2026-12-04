@@ -1,6 +1,8 @@
 #include "tiago_the_explorer/behaviours/check_exploration_done_behaviour.hpp"
 #include <behaviortree_ros2/plugins.hpp>
 
+#include <set> 
+
 CheckExplorationDoneBehaviour::CheckExplorationDoneBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
 : SyncActionNode(name, conf), node(params.nh)
 {
@@ -101,7 +103,41 @@ NodeStatus CheckExplorationDoneBehaviour::tick()
     const auto response = future.get(); 
     ////
 
+    
     //step3
+   
+    // Here I create an empty list of names, basically a set that keeps each name only once
+    std::set<std::string> found_objects;
+
+    //Notes for myself
+    // The first for loops checks every fact the knowledge base sends back one at a time.
+        // Inside that fact we go through the parameter list
+            // add params object name to the list
+        // Add the facts value too
+    // Afetr the loop found_objects holds every object name that appears in any fact.
+    for (const auto& fluent : response->fluents)
+    {
+        for (const auto& param : fluent.params)
+            found_objects.insert(param.value);  
+        found_objects.insert(fluent.value);      
+    }
+    ////
+
+
+    //Step4
+
+    //Go through the objects
+        // if object isn't on the list, returns 0
+            // if object is missing, returns failure that is keep exploring
+        // Return success when no longer returns failure
+
+    for (const auto& object : this->objects_to_find)
+    {
+        if (found_objects.count(object) == 0)
+            return NodeStatus::FAILURE;
+    }
+
+    return NodeStatus::SUCCESS;
 }
 
 CreateRosNodePlugin(CheckExplorationDoneBehaviour, "CheckExplorationDoneBehaviour");
