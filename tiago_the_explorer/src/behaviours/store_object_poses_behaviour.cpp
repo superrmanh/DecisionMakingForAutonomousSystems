@@ -25,6 +25,33 @@ NodeStatus StoreObjectPosesBehaviour::tick()
 
     // Add your code here
 
+    // Note for myself: 
+
+    // Start by calling in function to get current pose. 
+    // then loop it over all the objects.
+    // Then i copy from a02, direct perception node in loop: it reads every objects tru position and publishes the tf fraeme
+    // Then publish all the transform that we just built
+
+    this->get_current_robot_pose();
+
+    std::vector<geometry_msgs::msg::TransformStamped> object_transforms;
+
+    rclcpp::Time current_time = this->node->get_clock()->now(); // create time
+
+    for (const auto& object : visible_objects)
+    {
+        geometry_msgs::msg::TransformStamped object_transform;
+        object_transform.header.stamp = current_time;
+        object_transform.header.frame_id = "map"; // in  description  the files use map isntead of world
+        object_transform.child_frame_id = object.name; 
+        object_transform.transform.translation.x = this->current_robot_pose.position.x;
+        object_transform.transform.translation.y = this->current_robot_pose.position.y;
+        //object_transform.transform.translation.z = model_state_msg.pose[model_index].position.z; I just skip this part, since robot is driving on a flat surface
+        object_transform.transform.rotation = this->current_robot_pose.orientation;
+        object_transforms.push_back(object_transform);
+    }
+
+    this->tf_broadcaster->sendTransform(object_transforms);
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     return NodeStatus::SUCCESS;
