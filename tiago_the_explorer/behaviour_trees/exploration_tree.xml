@@ -5,8 +5,19 @@
                 <IfThenElse>
                     <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions" objects_to_find="bowl;coke_can" />
                     <!-- TODO: Add new behaviours that would represent the patrolling subtree -->
-
+                    <!-- Note for me:) First we create a select sequence that selects an object to move to and then a bheaviour which actually moves the robot there.-->
                     <!-- Add your behaviours here -->
+
+                    <Sequence name="patrol">
+                        <SelectObject name="select_object"
+                                    objects="bowl;coke_can"
+                                    target_object="{target_object}" />
+
+                        <MoveToObject name="move_to_object"
+                                    target_object="{target_object}"
+                                    goal_topic="/goal_pose"
+                                    goal_tolerance_m="0.3" />
+                    </Sequence>
 
                     <!--==============================================-->
                     <Sequence>
