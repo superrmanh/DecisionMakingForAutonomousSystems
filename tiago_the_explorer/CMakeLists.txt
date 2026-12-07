@@ -99,6 +99,13 @@ target_link_libraries(check_exploration_done_plugin ${THIS_PACKAGE_DEPS} "${cpp_
 #############################################################
 # TODO: Include your newly added behaviours
 #############################################################
+add_library(select_object_plugin SHARED src/behaviours/select_object.cpp)
+target_compile_definitions(select_object_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(select_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
+add_library(move_to_object_plugin SHARED src/behaviours/move_to_object.cpp)
+target_compile_definitions(move_to_object_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(move_to_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
 
 
 ##################
@@ -115,6 +122,8 @@ install(TARGETS
   update_kb_plugin
   store_object_poses_plugin
   check_exploration_done_plugin
+  select_object_plugin
+  move_to_object_plugin
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -127,6 +136,8 @@ install(TARGETS
   update_kb_plugin
   store_object_poses_plugin
   check_exploration_done_plugin
+  select_object_plugin
+  move_to_object_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

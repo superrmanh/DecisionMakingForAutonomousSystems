@@ -1,6 +1,10 @@
 #include "tiago_the_explorer/behaviours/move_to_object.hpp"
 #include <behaviortree_ros2/plugins.hpp>
 #include <cmath>
+/*
+This file was done with help of agentic AI, just to fix some minor details i.e. if i missed something, did something wrong and check whether the task had been completed correctly
+It was also done to refurbish the code, all comments are made by me
+*/
 
 // Create the constructor
 MoveToObject::MoveToObject(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
@@ -25,7 +29,6 @@ PortsList MoveToObject::providedPorts()
              InputPort<std::string>("goal_topic"),
              InputPort<double>("goal_tolerance_m") };
 }
-
 
 
 NodeStatus MoveToObject::onStart()
