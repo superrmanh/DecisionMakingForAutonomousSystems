@@ -1,10 +1,28 @@
-# Authors
+# tiago_the_explorer : Exploration and Patrolling
+
+
+## Authors
 Manh Vu Duong
-Alejandro
+
+Cristian Alejandro Garcia Mendoza
+
+##  youtube video link
+
+https://youtu.be/qJRZoSwDNDI
 
 
 ## How to run
 Make sure MongoDB is running. In every new terminal, first run: `source ~/ros2_ws/install/setup.bash`
+
+**sepreate terminal code for container for Manh**
+```bash
+~/Chalmers/ssy236_local/humble.sh
+
+docker run -d --name ssy236-mongo -p 27017:27017 mongo:7
+
+cd ~/ros2_ws && colcon build --symlink-install --packages-select gazebo_bbox_plugin && source install/setup.bash
+```
+
 
 **Before testing: clear the knowledge base**
 ```bash
@@ -41,7 +59,22 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --remap cmd_vel:=/mobile_ba
 ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: Exploration}"
 ```
 
-**GOAL**
+**GOAL:**
+
 Then drive the robot around with the keyboard.
-Once all objects are found,
+
+Once all objects are found
+
 Stop sending keyboard commands, then the robot switches to patrolling on its own.
+
+
+
+## AI use case:
+
+Claude was used as a tutor and a reviewer to double check whether the assignment requirements were fulfilled or not.
+
+Most of the tasks and implementations were written by myself, whereas Claude was used to refine the inconsistencies and go over the mistake and help to correct the errors if there were any, it was also used as a reference to help with how to do certain implementation when I got stuck, but only as a guide.
+
+Claude also helped with transcripts of the video.
+
+

@@ -3,6 +3,7 @@
 
 #include <behaviortree_cpp/action_node.h>
 #include <behaviortree_ros2/ros_node_params.hpp>
+#include <chrono>
 
 #include <tf2_ros/transform_listener.h>
 #include <tf2_ros/buffer.h>
@@ -37,6 +38,7 @@ private:
 
     geometry_msgs::msg::PoseStamped goal_pose;
     double goal_tolerance_m = 0.3;
+    std::chrono::steady_clock::time_point last_goal_time;
 };
 
 #endif
