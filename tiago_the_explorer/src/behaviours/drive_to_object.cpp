@@ -2,21 +2,28 @@
 #include <behaviortree_ros2/plugins.hpp>
 #include <cmath>
 #include <algorithm>
+#include <thread>
+#include <chrono>
 
 DriveToObject::DriveToObject(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
 : StatefulActionNode(name, conf), node(params.nh)
 {
+    // This Reads the topics
+    //Connects to the wheels
+    //tracks position
     std::string cmd_vel_topic = "/mobile_base_controller/cmd_vel_unstamped";
     this->getInput("cmd_vel_topic", cmd_vel_topic);
     this->getInput("goal_tolerance_m", this->goal_tolerance_m);
 
     this->cmd_vel_publisher = this->node->create_publisher<geometry_msgs::msg::Twist>(cmd_vel_topic, 10);
+
     this->tf_buffer = std::make_unique<tf2_ros::Buffer>(this->node->get_clock());
     this->tf_listener = std::make_shared<tf2_ros::TransformListener>(*this->tf_buffer);
 }
 
 PortsList DriveToObject::providedPorts()
 {
+    // List of what robot accepts
     return { InputPort<std::string>("target_object"),
              InputPort<std::string>("cmd_vel_topic"),
              InputPort<double>("goal_tolerance_m") };
@@ -24,6 +31,9 @@ PortsList DriveToObject::providedPorts()
 
 NodeStatus DriveToObject::onStart()
 {
+    // Read target object
+    // Where it is
+    // recall the memory of position
     std::string target_object;
     this->getInput("target_object", target_object);
 
@@ -40,12 +50,16 @@ NodeStatus DriveToObject::onStart()
 
     this->goal_x = object_tf.transform.translation.x;
     this->goal_y = object_tf.transform.translation.y;
+    this->emitWakeUpSignal();
     return NodeStatus::RUNNING;
 }
 
 NodeStatus DriveToObject::onRunning()
 {
     geometry_msgs::msg::TransformStamped robot_tf;
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    this->emitWakeUpSignal(); 
+    // where robot is
     try
     {
         robot_tf = this->tf_buffer->lookupTransform("map", "base_link", tf2::TimePointZero);
@@ -79,7 +93,7 @@ NodeStatus DriveToObject::onRunning()
     cmd.angular.z = std::clamp(1.0 * heading_error, -0.8, 0.8);    // turn toward goal
     if (std::abs(heading_error) < 0.3)                              // only drive when roughly facing it
         cmd.linear.x = std::clamp(0.5 * distance, 0.0, 0.3);       // slow down near goal
-
+    // send velocity
     this->cmd_vel_publisher->publish(cmd);
     return NodeStatus::RUNNING;
 }

@@ -21,6 +21,7 @@ find_package(gazebo_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(robot_swiss_knife_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 
 set(THIS_PACKAGE_DEPS
     behaviortree_ros2::behaviortree_ros2
@@ -32,6 +33,7 @@ set(THIS_PACKAGE_DEPS
     ${robot_swiss_knife_msgs_TARGETS}
     ${tf2_TARGETS}
     ${tf2_ros_TARGETS}
+    ${nav_msgs_TARGETS}
 )
 
 include_directories(include)
@@ -114,6 +116,20 @@ target_link_libraries(move_to_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupp
 add_executable(tree_executor src/tree_executor.cpp)
 target_link_libraries(tree_executor ${THIS_PACKAGE_DEPS})
 
+
+
+############3
+# OWN controller stuff bonus qwuestion
+##############
+
+add_library(drive_to_object_plugin SHARED src/behaviours/drive_to_object.cpp)
+target_compile_definitions(drive_to_object_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(drive_to_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+add_library(frontier_plugin SHARED src/behaviours/frontier.cpp)
+target_compile_definitions(frontier_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(frontier_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
+
 install(TARGETS
   model_states_sub_plugin
   bbox_sub_plugin
@@ -125,6 +141,8 @@ install(TARGETS
   select_object_plugin
   move_to_object_plugin
   tree_executor
+  drive_to_object_plugin
+  frontier_plugin
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -138,10 +156,13 @@ install(TARGETS
   check_exploration_done_plugin
   select_object_plugin
   move_to_object_plugin
+  drive_to_object_plugin
+  frontier_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins
 )
+
 
 install(DIRECTORY
   launch

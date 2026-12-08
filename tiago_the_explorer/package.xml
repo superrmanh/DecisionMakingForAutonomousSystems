@@ -20,6 +20,7 @@
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
   <depend>robot_swiss_knife_msgs</depend>
+  <depend>nav_msgs</depend>
   <depend>kb_interface</depend>
 
   <exec_depend>rosidl_default_runtime</exec_depend>
