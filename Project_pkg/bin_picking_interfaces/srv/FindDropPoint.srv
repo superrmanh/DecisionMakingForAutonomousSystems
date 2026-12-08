@@ -1,0 +1,7 @@
+# Find the emptiest floor region of a bin for placing a part
+string bin_name
+---
+bool success
+geometry_msgs/PointStamped drop_point   # centre of the free region on the floor (map frame)
+float64 free_radius                     # distance from the drop point to the nearest occupied cell [m]
+string message

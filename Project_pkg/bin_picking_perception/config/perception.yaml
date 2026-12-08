@@ -1,0 +1,46 @@
+# Settings of the bin inspector that are not ROS parameters (lengths in metres, angles in degrees).
+
+# Bins of the scene. The bin frame is the TF frame named after the bin (centre of the bottom face,
+# z up, x along the long side); floor_offset lifts it to the inner floor. Sizes are inner sizes
+# (long side, short side) at the floor and at the rim; height is measured from the inner floor.
+bins:
+  blue_bin_medium:
+    floor_offset: 0.005
+    floor_size: [0.335, 0.250]
+    rim_size: [0.363, 0.278]
+    height: 0.195
+  blue_bin_large:
+    floor_offset: 0.005
+    floor_size: [0.502, 0.374]
+    rim_size: [0.544, 0.416]
+    height: 0.195
+
+# Part detector: scene settings shared by all classes (registration.DEFAULTS keys); the
+# per-class settings are in parts.yaml.
+detector:
+  min_z: 0.3
+  max_z: 1.5
+
+# Detections whose model surface agrees with the depth image on less than this fraction of the
+# points facing the camera are discarded (wrong fits deep in the pile).
+min_visible_fraction: 0.3
+
+# Part tracks kept between inspections (kalman.KalmanParams). Parts only move when a neighbour
+# is picked, so tracks never expire on their own and a new orientation is accepted at once.
+tracking:
+  track_timeout_s: 1.0e9
+  flip_confirm: 1
+  gate_min_m: 0.03
+  gate_max_m: 0.05
+
+# Symbolic predicates (bin_picking_reasoning.predicates.PredicateParams)
+predicates:
+  stable_hits: 2
+
+# Drop point in the goal bin (drop_point.DROP_DEFAULTS and VIEW_DEFAULTS keys)
+drop_point:
+  min_z: 0.3
+  max_z: 1.5
+  wall_margin_m: 0.05
+  min_clearance_m: 0.05
+  drop_above_m: 0.12

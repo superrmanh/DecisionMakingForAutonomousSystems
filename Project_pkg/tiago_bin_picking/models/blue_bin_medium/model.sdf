@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <!-- Medium blue bin, 0.40 x 0.30 x 0.20 m. Frame: centre of the bottom face, z up. Inner floor at z = 0.005 m,
+       inner size at the floor 0.335 x 0.250 m, at the rim 0.363 x 0.278 m. -->
+  <model name="blue_bin_medium">
+    <static>true</static>
+    <link name="link">
+      <collision name="wall_x_pos">
+        <pose>0.1803 0 0.0996 0 0.0699 0</pose>
+        <geometry>
+          <box>
+            <size>0.012 0.3016 0.2005</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <collision name="wall_x_neg">
+        <pose>-0.1803 0 0.0996 0 -0.0699 0</pose>
+        <geometry>
+          <box>
+            <size>0.012 0.3016 0.2005</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <collision name="wall_y_pos">
+        <pose>0 0.1378 0.0996 -0.0699 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.3866 0.012 0.2005</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <collision name="wall_y_neg">
+        <pose>0 -0.1378 0.0996 0.0699 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.3866 0.012 0.2005</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <collision name="floor">
+        <pose>0 0 0.0025 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.3586 0.2736 0.005</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://blue_bin_medium/meshes/blue_bin.stl</uri>
+            <scale>1.0 1.0 1</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.05 0.18 0.45 1</ambient>
+          <diffuse>0.10 0.32 0.75 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tiago_bin_picking</name>
+  <version>1.0.0</version>
+  <description>Bin picking with TIAGo: simulation scene, behaviour tree and launch files</description>
+  <maintainer email="garcacr@chalmers.se">Alejandro Garcia</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>behaviortree_ros2</depend>
+  <depend>btcpp_ros2_interfaces</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>vision_msgs</depend>
+  <depend>gazebo_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>robot_swiss_knife_msgs</depend>
+  <depend>bin_picking_interfaces</depend>
+
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <exec_depend>kb_interface</exec_depend>
+  <exec_depend>bin_picking_reasoning</exec_depend>
+  <exec_depend>bin_picking_perception</exec_depend>
+  <exec_depend>bin_picking_manipulation</exec_depend>
+  <exec_depend>tiago_gazebo</exec_depend>
+  <exec_depend>tiago_description</exec_depend>
+  <exec_depend>tiago_moveit_config</exec_depend>
+  <exec_depend>tiago_2dnav</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_common</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>launch_pal</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>moveit_ros_visualization</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>python3-tk</exec_depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

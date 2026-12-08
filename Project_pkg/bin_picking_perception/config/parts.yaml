@@ -1,0 +1,40 @@
+# Part catalogue read by parts.read_catalogue. Template paths are relative to the package's
+# models/ folder. Every key other than template, id_prefix, symmetry_axis, template_spacing
+# and template_normal_radius overrides a detector setting of registration.DEFAULTS
+# (lengths in metres, fractions in 0..1).
+#
+# symmetry_axis: [x, y, z], none, or auto (default): auto searches for an axis about which
+# the template is a body of revolution.
+
+AluminumCastPart:
+  template: alucast_part.ply
+  id_prefix: alu_cast
+  symmetry_axis: none
+  # template sampling: surface spacing and normal estimation radius
+  template_spacing: 0.001
+  template_normal_radius: 0.004
+  # vote on a cloud where planes up to this extent are put back (the part has large flat faces)
+  keep_planes: true
+  keep_planes_max_extent: 0.12
+  # model subsampling for PPF voting and ICP
+  ppf_voxel: 0.004
+  icp_voxel: 0.003
+  icp_distances: [0.008, 0.004, 0.0025]
+  icp_iterations: 10
+  # hypothesis clustering and budget
+  cluster_translation: 0.01
+  ppf_hypotheses_per_cluster: 8
+  ppf_max_hypotheses: 16
+  ppf_reference_step: 6
+  ppf_max_pairs_per_reference: 400
+  # acceptance
+  min_fitness: 0.5
+  max_rmse: 0.0025
+  min_inliers: 300
+  depth_tolerance: 0.005
+  max_violation: 0.25
+  below_plane_tolerance: 0.006
+  max_below_plane: 0.15
+  # min_inliers holds for an unhidden part at inlier_reference_z (0.4 m); partly covered or
+  # farther parts need proportionally fewer, never fewer than this.
+  min_inliers_floor: 120

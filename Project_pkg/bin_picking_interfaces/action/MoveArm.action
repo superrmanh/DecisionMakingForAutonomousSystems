@@ -1,0 +1,8 @@
+# Move the arm and torso to a named configuration (e.g. home, observe)
+string pose_name
+string look_at          # optional TF frame the head turns to (e.g. a bin to inspect)
+---
+bool success
+string message
+---
+string state

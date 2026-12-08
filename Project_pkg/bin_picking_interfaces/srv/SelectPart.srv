@@ -1,0 +1,7 @@
+# Choose the part to pick from a bin
+string bin_name
+---
+bool success
+string part_name
+float64 probability                # predicted probability of a successful pick
+string message

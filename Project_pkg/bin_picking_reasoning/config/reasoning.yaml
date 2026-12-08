@@ -1,0 +1,17 @@
+# Parameters of the reasoning nodes. Empty file names take the files installed with the package
+# (ontology and rules) or the data directory (learned rules, classifier and pick dataset).
+reasoner:
+  ros__parameters:
+    service_name: /bin_picking/reason
+    kb_get_service: /kb/get_fluent_assertions
+    kb_update_service: /kb/update_kb
+    data_dir: ~/.ros/bin_picking
+
+part_selector:
+  ros__parameters:
+    service_name: /bin_picking/select_part
+    outcome_topic: /bin_picking/grasp_outcome
+    kb_get_service: /kb/get_fluent_assertions
+    kb_update_service: /kb/update_kb
+    data_dir: ~/.ros/bin_picking
+    record_dataset: true
