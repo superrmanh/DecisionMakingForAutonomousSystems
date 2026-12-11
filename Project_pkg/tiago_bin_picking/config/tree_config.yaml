@@ -1,0 +1,14 @@
+bt_action_server:
+  ros__parameters:
+    action_name: "behaviour_tree_server"
+    tick_frequency: 10
+    # Timeout of the service and action requests sent by the behaviours [ms]; the bin inspection,
+    # the reasoner and the part selector use longer timeouts of their own
+    ros_plugins_timeout: 10000
+
+    plugins:
+      - behaviortree_cpp/bt_plugins
+      - tiago_bin_picking/bt_plugins
+
+    behavior_trees:
+      - tiago_bin_picking/behaviour_trees

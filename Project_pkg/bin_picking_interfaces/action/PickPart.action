@@ -1,0 +1,8 @@
+# Grasp a part from a bin and lift it
+string part_name
+string bin_name
+---
+bool success
+string message
+---
+string state

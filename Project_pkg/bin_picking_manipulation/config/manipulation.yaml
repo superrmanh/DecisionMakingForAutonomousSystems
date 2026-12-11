@@ -1,0 +1,61 @@
+# Settings of the manipulation node (lengths in metres, angles in degrees).
+
+# Named configurations of the arm_torso group. home: arm folded for driving (the TIAGo home
+# motion); observe: the same arm with the torso up, so the head camera sees into a bin; reach:
+# torso up and arm stretched forward, every link in front of the base above 1.25 m (clear of the
+# tables and the bin rims) and away from the head at any tilt, where the motions into a bin start
+# and end.
+named_poses:
+  home: {torso_lift_joint: 0.15, arm_1_joint: 0.50, arm_2_joint: -1.34, arm_3_joint: -0.48,
+         arm_4_joint: 1.94, arm_5_joint: -1.49, arm_6_joint: 1.37, arm_7_joint: 0.0}
+  observe: {torso_lift_joint: 0.35, arm_1_joint: 0.50, arm_2_joint: -1.34, arm_3_joint: -0.48,
+            arm_4_joint: 1.94, arm_5_joint: -1.49, arm_6_joint: 1.37, arm_7_joint: 0.0}
+  reach: {torso_lift_joint: 0.35, arm_1_joint: 0.07, arm_2_joint: 0.54, arm_3_joint: -2.07,
+          arm_4_joint: 1.93, arm_5_joint: -0.62, arm_6_joint: -0.67, arm_7_joint: -1.90}
+  # The same poses while a part is held: the elbow is opened so the part stays clear of the torso
+  # (carry) and of the bin rims as the base drives up to a bin (reach_holding).
+  carry: {torso_lift_joint: 0.15, arm_1_joint: 0.50, arm_2_joint: -1.34, arm_3_joint: -0.48,
+          arm_4_joint: 1.50, arm_5_joint: -1.49, arm_6_joint: 1.37, arm_7_joint: 0.0}
+  reach_holding: {torso_lift_joint: 0.35, arm_1_joint: 0.07, arm_2_joint: 0.54, arm_3_joint: -2.07,
+                  arm_4_joint: 1.60, arm_5_joint: -0.62, arm_6_joint: 0.30, arm_7_joint: -1.90}
+
+# Named pose used instead of another one while a part is held
+holding_poses: {home: carry, observe: carry, reach: reach_holding}
+
+# Open PAL gripper in gripper_grasping_frame (grasp_planner.GripperModel)
+gripper:
+  finger_start: -0.006
+  finger_tip: 0.099
+  finger_thickness: 0.009
+  finger_width: 0.050
+  max_opening: 0.088
+
+# Grasp candidates (grasp_planner.GraspParams)
+grasp:
+  angle_step_deg: 10.0
+  side_clearance: 0.004
+  opening_margin: 0.008
+  tip_below_centre: 0.012
+  floor_clearance: 0.006
+  min_clearance: 0.003
+  max_tilt_deg: 45.0
+  pregrasp_distance: 0.08
+  entry_clearance: 0.03
+  entry_lean_deg: [0.0, 15.0, 25.0, 35.0]
+  lift_distance: 0.10
+  squeeze: 0.006
+
+max_candidates: 12         # best candidates tried with inverse kinematics
+max_planned: 3             # reachable candidates tried with motion planning
+velocity_scaling: 0.5
+part_half_height: 0.018    # half the height of a part lying flat
+
+# Bin walls added to the planning scene
+bin_wall: {thickness: 0.012, height: 0.20}
+
+# Table below each bin, in the bin frame: centre and size (x, y) of its top, grown by table_padding on
+# every side. It is added as a solid block from the top down to the ground.
+bin_tables:
+  blue_bin_medium: {centre: [0.0, 0.273], size: [0.913, 0.913]}
+  blue_bin_large: {centre: [0.0, -0.495], size: [0.8, 1.5]}
+table_padding: 0.02

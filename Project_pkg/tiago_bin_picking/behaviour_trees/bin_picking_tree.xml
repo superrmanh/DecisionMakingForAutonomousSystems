@@ -1,0 +1,172 @@
+<root BTCPP_format="4" main_tree_to_execute="BinPicking">
+
+    <!-- Exploration (Assignment 4): the robot patrols through waypoints; at each stop the spatial relations
+         of the objects around it are written to the knowledge base and their frames are published, until every
+         object of interest has been found. Parts inside the bins are left to the bin inspector.
+         The object frames are fixed in odom: unlike map, odom does not jump when SLAM corrects the robot pose,
+         so the frames keep their place with respect to the robot while it works at a bin. -->
+    <BehaviorTree ID="Exploration">
+        <Sequence>
+            <!-- The laser only covers the front of the robot and the map only grows when the robot travels: the
+                 robot turns around and backs up, so that the area behind its start pose is mapped as well -->
+            <ForceSuccess>
+                <Sequence name="map_surroundings">
+                    <SpinBehaviour name="turn_around" action_name="/spin" angle_rad="3.14" />
+                    <BackUpBehaviour name="back_up" action_name="/backup" distance_m="0.6" speed="0.1" />
+                </Sequence>
+            </ForceSuccess>
+            <RetryUntilSuccessful num_attempts="-1">
+                <Sequence>
+                    <!-- We wait for a model states message to be received -->
+                    <RetryUntilSuccessful num_attempts="-1">
+                        <ModelStatesSubBehaviour name="model_subscriber" topic_name="/gazebo/model_states" latest_objects="{latest_objects}" />
+                    </RetryUntilSuccessful>
+                    <RetryUntilSuccessful num_attempts="-1">
+                        <BoundingBoxSubBehaviour name="bbox_subscriber" topic_name="/gazebo/bounding_boxes" latest_objects="{latest_objects}" />
+                    </RetryUntilSuccessful>
+                    <IfThenElse>
+                        <!-- We check whether there are any objects nearby -->
+                        <CheckObjectNearbyBehaviour name="check_object_nearby" objects="{latest_objects}" distance_threshold_m="2.0"
+                                                    ignore_prefixes="alucast_part;ground_plane;room_walls" visible_objects="{visible_objects}" />
+                        <!-- If there are objects, we update the knowledge base and publish their frames -->
+                        <Sequence>
+                            <ForceSuccess>
+                                <Sequence>
+                                    <CalculateSymbolValuesBehaviour name="calculate_symbol_values" visible_objects="{visible_objects}" scene_symbols="{scene_symbols}" />
+                                    <UpdateKBBehaviour name="update_kb" kb_update_srv_name="/kb/update_kb" scene_symbols="{scene_symbols}" />
+                                </Sequence>
+                            </ForceSuccess>
+                            <StoreObjectPosesBehaviour name="store_object_poses" visible_objects="{visible_objects}" objects="{latest_objects}" frame_id="odom" />
+                        </Sequence>
+                        <AlwaysSuccess name="nothing_nearby" />
+                    </IfThenElse>
+                    <IfThenElse>
+                        <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions"
+                                                       objects_to_find="blue_bin_medium;blue_bin_large;cafe_table;table" />
+                        <AlwaysSuccess name="exploration_finished" />
+                        <!-- Patrol: go to the next waypoint and repeat -->
+                        <Sequence name="patrol">
+                            <NextWaypointBehaviour name="next_waypoint" waypoints="0.2,-1.5,3.14;0.9,-2.2,-0.6;0.5,0.0,0.0" goal="{waypoint}" />
+                            <ForceSuccess>
+                                <NavigateToPoseBehaviour name="go_to_waypoint" action_name="/navigate_to_pose" goal="{waypoint}" />
+                            </ForceSuccess>
+                            <!-- We return a failure so that the process is repeated -->
+                            <AlwaysFailure name="failure_node" />
+                        </Sequence>
+                    </IfThenElse>
+                </Sequence>
+            </RetryUntilSuccessful>
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- Publishes the frame of an object again from its current pose with respect to the robot, which removes
+         the drift of the odometry accumulated since the object was last seen -->
+    <BehaviorTree ID="UpdateObjectFrame">
+        <Sequence>
+            <RetryUntilSuccessful num_attempts="-1">
+                <ModelStatesSubBehaviour name="model_subscriber" topic_name="/gazebo/model_states" latest_objects="{latest_objects}" />
+            </RetryUntilSuccessful>
+            <StoreObjectPosesBehaviour name="update_object_frame" visible_objects="{latest_objects}" objects="{latest_objects}"
+                                       object_names="{object}" frame_id="odom" />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- Brings the base in front of an object (a bin): a short straight approach when it is already in front
+         of it (possibly backed off), otherwise Nav2 to a pose clear of the table first -->
+    <BehaviorTree ID="GoToBin">
+        <Sequence>
+            <SubTree ID="UpdateObjectFrame" object="{object}" />
+            <Fallback>
+                <DockToObjectBehaviour name="already_there" object_frame="{object}" distance_m="0.55" max_start_error_m="0.35" />
+                <Sequence>
+                    <MoveArmBehaviour name="arm_home" action_name="/bin_picking/move_arm" pose_name="home" />
+                    <ApproachPoseBehaviour name="approach_pose" object_frame="{object}" standoff_m="0.85" goal="{approach_goal}" />
+                    <RetryUntilSuccessful num_attempts="3">
+                        <NavigateToPoseBehaviour name="go_to_object" action_name="/navigate_to_pose" goal="{approach_goal}" />
+                    </RetryUntilSuccessful>
+                    <SubTree ID="UpdateObjectFrame" object="{object}" />
+                    <DockToObjectBehaviour name="dock" object_frame="{object}" distance_m="0.55" />
+                </Sequence>
+            </Fallback>
+            <!-- The frame is published again once the base stands still, for the inspection and the arm motions -->
+            <SubTree ID="UpdateObjectFrame" object="{object}" />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- The arm is unfolded away from the table: the base backs off from the bin, the torso goes up, the arm is
+         stretched forward above the table and the base drives back to the bin. The pick and the place start
+         from there -->
+    <BehaviorTree ID="ReachOverBin">
+        <Sequence>
+            <DockToObjectBehaviour name="back_off" object_frame="{bin}" distance_m="0.85" />
+            <MoveArmBehaviour name="torso_up" action_name="/bin_picking/move_arm" pose_name="observe" />
+            <MoveArmBehaviour name="arm_reach" action_name="/bin_picking/move_arm" pose_name="reach" />
+            <DockToObjectBehaviour name="dock" object_frame="{bin}" distance_m="0.55" />
+            <SubTree ID="UpdateObjectFrame" object="{bin}" />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- The arm is folded away from the table: the base backs off from the bin before the arm goes home.
+         Fails at once when the base is not at that bin -->
+    <BehaviorTree ID="FoldArm">
+        <Sequence>
+            <DockToObjectBehaviour name="back_off" object_frame="{bin}" distance_m="0.85" max_start_error_m="0.6" />
+            <MoveArmBehaviour name="arm_home" action_name="/bin_picking/move_arm" pose_name="home" />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- Looks into a bin, updates the parts in the knowledge base and runs the reasoner -->
+    <BehaviorTree ID="LookIntoBin">
+        <Sequence>
+            <MoveArmBehaviour name="arm_observe" action_name="/bin_picking/move_arm" pose_name="observe" look_at="{bin}" />
+            <InspectBinBehaviour name="inspect_bin" service_name="/bin_picking/inspect_bin" bin_name="{bin}" part_count="{part_count}" />
+            <ReasonBehaviour name="reason" service_name="/bin_picking/reason" />
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="BinPicking">
+        <Sequence>
+            <SubTree ID="Exploration" />
+
+            <!-- One bin is inspected; the reasoner infers which bin is full (target) and which is empty (goal) -->
+            <SubTree ID="GoToBin" object="blue_bin_medium" />
+            <SubTree ID="LookIntoBin" bin="blue_bin_medium" />
+            <QueryFluentBehaviour name="target_bin" service_name="/kb/get_fluent_assertions" fluent_name="isTargetBin" object="{target_bin}" />
+            <QueryFluentBehaviour name="goal_bin" service_name="/kb/get_fluent_assertions" fluent_name="isGoalBin" object="{goal_bin}" />
+            <SubTree ID="GoToBin" object="{target_bin}" />
+            <SubTree ID="LookIntoBin" bin="{target_bin}" />
+
+            <!-- Pick and place until no part of the target bin can be picked -->
+            <ForceSuccess>
+                <Repeat num_cycles="40">
+                    <Sequence name="pick_and_place">
+                        <SelectPartBehaviour name="select_part" service_name="/bin_picking/select_part" bin_name="{target_bin}" part_name="{part}" />
+                        <SubTree ID="ReachOverBin" bin="{target_bin}" />
+                        <IfThenElse>
+                            <PickPartBehaviour name="pick_part" action_name="/bin_picking/pick_part" part_name="{part}" bin_name="{target_bin}" />
+                            <Sequence name="deliver">
+                                <SubTree ID="FoldArm" bin="{target_bin}" />
+                                <SubTree ID="GoToBin" object="{goal_bin}" />
+                                <SubTree ID="ReachOverBin" bin="{goal_bin}" />
+                                <PlacePartBehaviour name="place_part" action_name="/bin_picking/place_part" bin_name="{goal_bin}" />
+                                <SubTree ID="FoldArm" bin="{goal_bin}" />
+                                <SubTree ID="GoToBin" object="{target_bin}" />
+                            </Sequence>
+                            <!-- A failed pick is recorded in the knowledge base; the arm is folded and the bin is looked at again -->
+                            <Sequence name="pick_failed">
+                                <SubTree ID="FoldArm" bin="{target_bin}" />
+                                <SubTree ID="GoToBin" object="{target_bin}" />
+                            </Sequence>
+                        </IfThenElse>
+                        <SubTree ID="LookIntoBin" bin="{target_bin}" />
+                    </Sequence>
+                </Repeat>
+            </ForceSuccess>
+            <!-- The arm is folded at the bin where the base stands (the goal bin when a place failed) -->
+            <Fallback>
+                <SubTree ID="FoldArm" bin="{target_bin}" />
+                <SubTree ID="FoldArm" bin="{goal_bin}" />
+            </Fallback>
+        </Sequence>
+    </BehaviorTree>
+</root>

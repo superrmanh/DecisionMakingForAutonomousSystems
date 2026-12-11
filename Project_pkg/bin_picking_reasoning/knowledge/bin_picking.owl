@@ -1,0 +1,332 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.chalmers.se/ontologies/bin_picking.owl#"
+     xml:base="http://www.chalmers.se/ontologies/bin_picking.owl"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <owl:Ontology rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl">
+        <rdfs:comment>Objects and relations of the TIAGo bin-picking environment.</rdfs:comment>
+    </owl:Ontology>
+
+    <!-- Object properties -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#on">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Furniture"/>
+        <rdfs:comment>Subject rests on top of the object.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#leftOf">
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#rightOf"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Subject is to the left of the object.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#rightOf">
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#leftOf"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Subject is to the right of the object.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#inBin">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Item"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Subject lies inside the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#inCorner">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inBin"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Part is close to two adjacent walls of the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#nearWall">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inBin"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Part is close to one wall of the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#inMiddle">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inBin"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Part lies in the central region of the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#onFloor">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inBin"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Part rests on the floor of the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#topMost">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inBin"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Part is the highest one in the bin.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#obstructedBy">
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#obstructs"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>Another part covers the subject from above.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#obstructs">
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#obstructedBy"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>Subject covers another part from above.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#inContact">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>The two parts touch each other.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#touching">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#inContact"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>Measured contact between two parts.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#unstackFirst">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>The object has to be removed before the subject.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- Data properties -->
+
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#alucastCount">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"/>
+        <rdfs:comment>Number of Alucast parts seen in the bin.</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#graspFailed">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"/>
+        <rdfs:comment>Number of failed grasp attempts on the part.</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#freeGraspRatio">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Share of collision-free grasp candidates: low, mid or high.</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <!-- Classes -->
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject">
+        <rdfs:comment>Anything with a pose in the environment.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Furniture">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Static object that supports other objects.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Table">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Furniture"/>
+        <rdfs:comment>Table with a horizontal top.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#CafeTable">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Table"/>
+        <rdfs:comment>Round-legged square cafe table.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Bookshelf">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Furniture"/>
+        <rdfs:comment>Shelf for storing items.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Container">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Object that can hold items.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Bin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Container"/>
+        <rdfs:comment>Open box that holds parts.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#MediumBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Blue bin of 0.40 x 0.30 x 0.20 m.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#LargeBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Blue bin of 0.60 x 0.45 x 0.20 m.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#EmptyBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Bin without parts.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#FullBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Bin that holds at least one part.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#TargetBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Bin the robot picks parts from.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#GoalBin">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
+        <rdfs:comment>Bin the robot places parts into.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#TrashCan">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Container"/>
+        <rdfs:comment>Waste container.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Item">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Movable object.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Item"/>
+        <rdfs:comment>Industrial part.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#CastPart">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
+        <rdfs:comment>Part produced by casting.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#AlucastPart">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#CastPart"/>
+        <rdfs:comment>Aluminium cast bracket picked by the robot.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#HouseholdItem">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Item"/>
+        <rdfs:comment>Everyday object.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Drink">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#HouseholdItem"/>
+        <rdfs:comment>Beverage container.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Beer">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Drink"/>
+        <rdfs:comment>Beer bottle.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#CokeCan">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Drink"/>
+        <rdfs:comment>Soda can.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Bowl">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#HouseholdItem"/>
+        <rdfs:comment>Bowl.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Agent">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#PhysicalObject"/>
+        <rdfs:comment>Entity that acts in the environment.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Robot">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Agent"/>
+        <rdfs:comment>Robot.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#MobileManipulator">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Robot"/>
+        <rdfs:comment>Robot with a mobile base and an arm.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Tiago">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#MobileManipulator"/>
+        <rdfs:comment>PAL Robotics TIAGo.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#SpatialRegion">
+        <rdfs:comment>Region of space.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#BinRegion">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#SpatialRegion"/>
+        <rdfs:comment>Region inside a bin.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Corner">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#BinRegion"/>
+        <rdfs:comment>Region where two bin walls meet.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#WallZone">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#BinRegion"/>
+        <rdfs:comment>Region along one bin wall.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#Middle">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#BinRegion"/>
+        <rdfs:comment>Central region of the bin floor.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Individuals of the simulated environment -->
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#cafe_table">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#CafeTable"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#table">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Table"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#bookshelf">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bookshelf"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#bowl">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bowl"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#beer">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Beer"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#coke_can">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#CokeCan"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#first_2015_trash_can">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#TrashCan"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#blue_bin_medium">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#MediumBin"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#blue_bin_large">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#LargeBin"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#tiago">
+        <rdf:type rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Tiago"/>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

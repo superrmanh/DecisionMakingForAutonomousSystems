@@ -1,0 +1,180 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Help Height: 0
+    Property Tree Widget:
+      Expanded: ~
+      Splitter Ratio: 0.55
+    Tree Height: 400
+  - Class: rviz_common/Views
+    Name: Views
+    Expanded:
+      - /Current View1
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 14
+      Color: 160; 160; 164
+      Alpha: 0.4
+      Reference Frame: <Fixed Frame>
+      Value: true
+    # Occupancy grid built by slam_toolbox
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 0.6
+      Color Scheme: map
+      Draw Behind: true
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 1
+      Visual Enabled: true
+      Collision Enabled: false
+      Value: true
+    # Base motion: Nav2 global path and the local plan of the controller
+    - Class: rviz_default_plugins/Path
+      Name: Base global plan
+      Enabled: true
+      Topic:
+        Value: /plan
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 5
+      Color: 25; 160; 255
+      Line Style: Billboards
+      Line Width: 0.03
+      Alpha: 1
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Base local plan
+      Enabled: true
+      Topic:
+        Value: /local_plan
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 5
+      Color: 255; 60; 200
+      Line Style: Billboards
+      Line Width: 0.03
+      Alpha: 1
+      Value: true
+    # Arm motion: trajectories planned by MoveIt, replayed with a ghost of the robot
+    - Class: moveit_rviz_plugin/Trajectory
+      Name: Arm planned trajectory
+      Enabled: true
+      Robot Description: robot_description
+      Trajectory Topic: /display_planned_path
+      Loop Animation: false
+      Show Robot Visual: true
+      Show Robot Collision: false
+      Show Trail: false
+      Robot Alpha: 0.5
+      Robot Color: 150; 50; 150
+      Color Enabled: false
+      Interrupt Display: false
+      State Display Time: 0.05 s
+      Trail Step Size: 1
+      Use Sim Time: true
+      Value: true
+    # Collision objects of MoveIt: walls of the bins and the tables below them
+    - Class: moveit_rviz_plugin/PlanningScene
+      Name: Bins and tables (planning scene)
+      Enabled: true
+      Move Group Namespace: ""
+      Planning Scene Topic: /monitored_planning_scene
+      Robot Description: robot_description
+      Scene Geometry:
+        Scene Alpha: 0.5
+        Scene Color: 50; 230; 50
+        Scene Display Time: 0.01
+        Show Scene Geometry: true
+        Voxel Coloring: Z-Axis
+        Voxel Rendering: Occupied Voxels
+      Scene Robot:
+        Show Robot Visual: false
+        Show Robot Collision: false
+        Robot Alpha: 1
+        Attached Body Color: 150; 50; 150
+      Value: true
+    # Parts detected by the head camera (bin_picking_perception), with their names
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Detected parts
+      Enabled: true
+      Topic:
+        Value: /bin_picking/part_markers
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 5
+      Namespaces:
+        parts: true
+        names: true
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Name: Head camera
+      Enabled: true
+      Topic:
+        Value: /head_front_camera/rgb/image_raw
+        Durability Policy: Volatile
+        Reliability Policy: Best Effort
+        Depth: 1
+      Normalize Range: true
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 15
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Target Frame: base_footprint
+      Distance: 6
+      Pitch: 0.75
+      Yaw: 2.4
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Near Clip Distance: 0.01
+      Value: Orbit (rviz)
+    Saved: ~
+Window Geometry:
+  Width: 1200
+  Height: 800
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: true
+  Head camera:
+    collapsed: false

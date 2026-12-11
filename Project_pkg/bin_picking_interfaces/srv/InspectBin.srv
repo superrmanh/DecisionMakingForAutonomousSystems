@@ -1,0 +1,6 @@
+# Observe a bin with the head camera, track its parts and update the knowledge base
+string bin_name
+---
+bool success
+int32 part_count
+string message

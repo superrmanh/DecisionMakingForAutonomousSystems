@@ -1,0 +1,7 @@
+# Release the held part over the emptiest region of a bin
+string bin_name
+---
+bool success
+string message
+---
+string state
