@@ -113,6 +113,7 @@ install(TARGETS
 
 install(PROGRAMS
   scripts/bt_viewer.py
+  scripts/spawn_parts.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

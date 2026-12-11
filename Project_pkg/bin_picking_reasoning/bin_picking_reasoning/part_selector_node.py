@@ -1,12 +1,16 @@
-"""Part selection: chooses the part to pick from a bin and records the outcome of each pick.
+"""Learning node: chooses the part to pick from a bin, records the outcome of each pick and learns from it.
 
 Service /bin_picking/select_part (SelectPart):
   candidates are the parts that the rules accept (pick_candidate/1, which includes the learned
   rules once they exist); they are ranked by the trained classifier, or by a fixed heuristic
-  before training. When no part is accepted, a free part that lies on another one is proposed.
+  before training. When no part is accepted, a free part that lies on another one is proposed,
+  else any free part that has not failed twice.
 Topic /bin_picking/grasp_outcome (GraspOutcome):
   each outcome is stored with the features the part had when it was selected, building the
   dataset used by train_part_selector.
+Service /bin_picking/learn (std_srvs/Trigger):
+  trains the decision tree again with the installed dataset and the recorded picks and answers with
+  its evaluation. It is also trained at start-up when there is no tree yet.
 Topic /bin_picking/part_selection (std_msgs/String, latched):
   JSON trace of the last selection for the tree viewer: the parts of the bin, why the rules
   rejected some of them, the features and score of each candidate, the trained decision tree and
@@ -22,6 +26,7 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import String
+from std_srvs.srv import Trigger
 from ament_index_python.packages import get_package_share_directory
 
 from bin_picking_interfaces.msg import GraspOutcome
@@ -30,6 +35,7 @@ from bin_picking_interfaces.srv import SelectPart
 from .features import FEATURES, HEURISTIC_WEIGHTS, append_sample, heuristic_score, part_features
 from .knowledge_base import KnowledgeBase
 from .prolog_engine import PrologEngine, quote
+from .train_part_selector import default_datasets, train_report
 
 
 class PartSelector(Node):
@@ -46,11 +52,15 @@ class PartSelector(Node):
         self.dataset_file = self.declare_parameter('dataset_file', os.path.join(data_dir, 'pick_dataset.csv')).value
         self.record = self.declare_parameter('record_dataset', True).value
 
+        self.data_dir = data_dir
+        self.model, self.model_mtime = None, None
+        if self.refresh_model() is None or not os.path.isfile(self.learned_rules_file):
+            self.learn(Trigger.Request(), Trigger.Response())
+
         self.kb = KnowledgeBase(self,
                                 self.declare_parameter('kb_get_service', '/kb/get_fluent_assertions').value,
                                 self.declare_parameter('kb_update_service', '/kb/update_kb').value)
         self.engine = PrologEngine(ontology, rules, self.learned_rules_file)
-        self.model, self.model_mtime = None, None
         self.selected = {}           # part name -> (bin name, features when it was selected)
 
         self.trace_pub = self.create_publisher(
@@ -60,9 +70,21 @@ class PartSelector(Node):
         group = MutuallyExclusiveCallbackGroup()
         self.create_service(SelectPart, self.declare_parameter('service_name', '/bin_picking/select_part').value,
                             self.select, callback_group=group)
+        self.create_service(Trigger, self.declare_parameter('learn_service', '/bin_picking/learn').value,
+                            self.learn, callback_group=group)
         self.create_subscription(GraspOutcome,
                                  self.declare_parameter('outcome_topic', '/bin_picking/grasp_outcome').value,
                                  self.store_outcome, 10, callback_group=group)
+
+    def learn(self, _, response):
+        """Train the decision tree; the new rules and classifier are used from the next request on."""
+        try:
+            response.success, response.message = train_report(default_datasets(self.dataset_file), self.data_dir)
+            self.get_logger().info(f'Decision tree trained:\n{response.message}')
+        except Exception as error:
+            response.success, response.message = False, f'training failed: {error}'
+            self.get_logger().error(response.message)
+        return response
 
     def refresh_model(self):
         """(Re)load the trained classifier when its file appeared or changed."""
@@ -99,7 +121,7 @@ class PartSelector(Node):
                     parts = self.engine.solutions(f'in_bin(Q, {bin_name}), unstack_first(Q, P)', 'P')
                     source = 'unstacking'
                 if not parts:
-                    parts = self.engine.solutions(f'free(P), in_bin(P, {bin_name})', 'P')
+                    parts = self.engine.solutions(rf'free(P), in_bin(P, {bin_name}), \+ avoid(P)', 'P')
                     source = 'free parts'
                 features = {p: part_features(self.engine, p) for p in parts}
                 rejected = self.rejections(bin_name, parts, learned)

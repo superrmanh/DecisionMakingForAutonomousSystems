@@ -109,12 +109,6 @@
 
     <!-- Data properties -->
 
-    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#neighbourCount">
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#ManufacturedPart"/>
-        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"/>
-        <rdfs:comment>Number of parts within 10 cm of the subject.</rdfs:comment>
-    </owl:DatatypeProperty>
-
     <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ontologies/bin_picking.owl#alucastCount">
         <rdfs:domain rdf:resource="http://www.chalmers.se/ontologies/bin_picking.owl#Bin"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"/>

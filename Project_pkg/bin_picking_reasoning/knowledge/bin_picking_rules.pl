@@ -135,7 +135,7 @@ task_done :- is_target_bin(B), observed_empty(B).
 
 obstructed_by(P, Q) :- kb_fact2(obstructedBy, P, Q, true), in_bin(P, _), in_bin(Q, _).
 
-% blocked(P): another part covers P from above.
+% blocked(P): one or several parts cover too much of P from above.
 blocked(P) :- in_bin(P, _), once(obstructed_by(P, _)).
 
 % in_contact(P, Q): parts touch, either measured or implied by one covering the other.
@@ -145,11 +145,11 @@ contact(P, Q) :- kb_fact2(touching, P, Q, true), in_bin(P, _), in_bin(Q, _).
 contact(P, Q) :- obstructed_by(P, Q).
 contact(P, Q) :- obstructed_by(Q, P).
 
-neighbour_count(P, N) :-
-    (   kb_fact(neighbourCount, P, Value), atom_number(Value, Count) -> N = Count ; N = 0 ).
+% contact_count(P, N): number of parts in contact with P.
+contact_count(P, N) :- aggregate_all(count, in_contact(P, _), N).
 
-crowded(P) :- in_bin(P, _), neighbour_count(P, N), N >= 3.
-isolated(P) :- in_bin(P, _), neighbour_count(P, 0).
+crowded(P) :- in_bin(P, _), contact_count(P, N), N >= 3.
+isolated(P) :- in_bin(P, _), contact_count(P, 0).
 
 free(P) :- in_bin(P, _), \+ blocked(P).
 
@@ -194,8 +194,7 @@ feature(Name, P, V) :- boolean_feature(Name), !,
     flag((kb_fact(Name, P, Value), Value \== false), V).
 feature(obstructed, P, V) :- !, flag(blocked(P), V).
 feature(obstructs, P, V) :- !, flag(obstructed_by(_, P), V).
-feature(neighbourCount, P, V) :- !, neighbour_count(P, V).
-feature(contactCount, P, V) :- !, aggregate_all(count, Q, in_contact(P, Q), V).
+feature(contactCount, P, V) :- !, contact_count(P, V).
 feature(freeGraspRatio, P, V) :- !,
     (   kb_fact(freeGraspRatio, P, Level), level_value(Level, V) -> true ; V = 0 ).
 feature(graspFailed, P, V) :- !, failures(P, V).

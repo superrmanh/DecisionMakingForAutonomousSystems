@@ -7,7 +7,7 @@ def tree_to_prolog(tree, feature_names, threshold=0.5, header=''):
 
     tree: fitted sklearn DecisionTreeClassifier with classes [0, 1].
     The conditions use feature/3 of bin_picking_rules.pl, e.g.
-        learned_pickable(P) :- feature(flat, P, V1), V1 > 0.5, feature(neighbourCount, P, V2), V2 =< 2.5.
+        learned_pickable(P) :- feature(flat, P, V1), V1 > 0.5, feature(contactCount, P, V2), V2 =< 0.5.
     """
     t = tree.tree_
     positive = list(tree.classes_).index(1) if 1 in tree.classes_ else None

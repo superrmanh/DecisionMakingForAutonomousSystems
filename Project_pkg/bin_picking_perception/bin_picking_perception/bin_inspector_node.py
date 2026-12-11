@@ -51,7 +51,7 @@ PART_PREFIX = 'alucast_'
 # Fluents written by the inspector; the ones about a part are replaced at every inspection.
 BIN_FLUENTS = ('inspected', 'alucastCount')
 PART_FLUENTS = ('inBin', 'inCorner', 'nearWall', 'inMiddle', 'onFloor', 'topMost', 'flat', 'tilted',
-                'onSide', 'occluded', 'stableTrack', 'neighbourCount', 'touching', 'obstructedBy')
+                'onSide', 'occluded', 'stableTrack', 'touching', 'obstructedBy')
 
 
 def transform_to_matrix(transform):
@@ -103,6 +103,7 @@ class BinInspector(Node):
                                 self.declare_parameter('kb_get_service', '/kb/get_fluent_assertions').value,
                                 self.declare_parameter('kb_update_service', '/kb/update_kb').value)
         self.written = {}            # bin name -> facts written by its last inspection
+        self.floors = {}             # bin name -> world pose of its floor at its last inspection
         self.part_bins = {}          # part name -> bin it was last seen in
         self.part_poses = {}         # part name -> 4 x 4 world pose
         self.lock = threading.Lock()
@@ -206,6 +207,7 @@ class BinInspector(Node):
                                       self.template.bbox_size, d.score, d.fitness, d.rmse, len(d.inliers)))
         visible = {}
         with self.lock:
+            self.follow_bin(bin_name, floor)
             tracks = self.tracks.step(measured, now)
             for track in tracks:
                 if track.updated:
@@ -227,6 +229,17 @@ class BinInspector(Node):
         self.store(bin_name, facts)
         self.publish_parts(bin_name, floor, geometry, seen, visible, stamp)
         return sum(1 for f in facts if f.name == 'inBin')
+
+    def follow_bin(self, bin_name, floor):
+        """Move the tracks of a bin along with its frame, which is published again with respect to
+        the robot when the odometry has drifted, so that the parts keep their names."""
+        if bin_name in self.floors:
+            shift = floor @ np.linalg.inv(self.floors[bin_name])
+            for track in self.tracks.tracks.values():
+                if self.part_bins.get(self.part_name(track)) == bin_name:
+                    track.R = shift[:3, :3] @ track.R
+                    track.c = shift[:3, :3] @ track.c + shift[:3, 3]
+        self.floors[bin_name] = floor
 
     @staticmethod
     def part_name(track):

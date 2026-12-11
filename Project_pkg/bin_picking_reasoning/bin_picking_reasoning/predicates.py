@@ -48,9 +48,8 @@ class PredicateParams:
     top_tolerance: float = 0.005     # topMost: parts whose top is this close to the highest one [m]
     flat_deg: float = 20.0           # flat below this tilt, tilted up to on_side_deg
     on_side_deg: float = 60.0        # onSide above this tilt
-    neighbour_radius: float = 0.10   # neighbourCount: parts whose centre is closer than this [m]
     touch_distance: float = 0.01     # touching: surfaces closer than this [m]
-    obstruction_overlap: float = 0.2     # obstructedBy: share of the footprint covered from above
+    obstruction_overlap: float = 0.2     # obstructedBy: footprint share covered by all parts above
     occluded_overlap: float = 0.1        # the same for a part that is mostly hidden from the camera
     occluded_fraction: float = 0.5       # occluded: less of the template visible than this
     stable_hits: int = 3                 # stableTrack: detections needed
@@ -144,14 +143,11 @@ def bin_predicates(geometry, observations, model_points, params=PredicateParams(
         if p.obs.hits >= params.stable_hits and p.obs.position_sigma < params.stable_sigma:
             facts.append(Fact.unary('stableTrack', n))
 
-        neighbours = sum(1 for q in parts if q is not p
-                         and np.linalg.norm(q.centre - p.centre) < params.neighbour_radius)
-        facts.append(Fact.unary('neighbourCount', n, neighbours))
-
         # A hidden part is checked against a smaller covered share: whatever covers it is a likely
         # reason for the occlusion. A covering part that was not detected adds no fact.
         overlap_needed = params.occluded_overlap if occluded else params.obstruction_overlap
         own_top = _footprint(p.points, params.cell, top=True)
+        covered = {}                 # part above p -> footprint cells of p that it covers
         for q in parts:
             if q is p:
                 continue
@@ -160,8 +156,12 @@ def bin_predicates(geometry, observations, model_points, params=PredicateParams(
             if q.centre[2] <= p.centre[2]:
                 continue
             other_bottom = _footprint(q.points, params.cell, top=False)
-            covered = sum(1 for key, z in own_top.items()
-                          if key in other_bottom and other_bottom[key] > z - params.cell)
-            if covered / max(len(own_top), 1) >= overlap_needed:
-                facts.append(Fact.binary('obstructedBy', n, q.obs.name))
+            covered[q.obs.name] = {key for key, z in own_top.items()
+                                   if key in other_bottom and other_bottom[key] > z - params.cell}
+        # Several parts can cover p together: the one that covers most is reported as an obstruction
+        # and left out, until the remaining ones cover less than the allowed share.
+        while covered and len(set().union(*covered.values())) / len(own_top) >= overlap_needed:
+            largest = max(covered, key=lambda name: len(covered[name]))
+            facts.append(Fact.binary('obstructedBy', n, largest))
+            del covered[largest]
     return facts

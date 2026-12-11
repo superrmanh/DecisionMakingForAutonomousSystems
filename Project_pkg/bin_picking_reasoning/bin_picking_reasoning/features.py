@@ -9,7 +9,7 @@ import os
 # Order of the columns of the feature vector
 FEATURES = ['inCorner', 'nearWall', 'inMiddle', 'onFloor', 'topMost', 'flat', 'tilted', 'onSide',
             'occluded', 'stableTrack', 'reachable', 'hasFreeGrasp', 'freeGraspRatio', 'obstructed',
-            'obstructs', 'neighbourCount', 'contactCount', 'graspFailed']
+            'obstructs', 'contactCount', 'graspFailed']
 
 LABEL = 'success'
 COLUMNS = ['stamp', 'part', 'bin'] + FEATURES + [LABEL, 'failure_reason']
@@ -18,8 +18,7 @@ COLUMNS = ['stamp', 'part', 'bin'] + FEATURES + [LABEL, 'failure_reason']
 # Weights of the hand-written ranking used until a classifier has been trained
 HEURISTIC_WEIGHTS = {'topMost': 2.0, 'flat': 1.5, 'stableTrack': 0.5, 'freeGraspRatio': 0.5,
                      'inMiddle': 0.5, 'tilted': -0.5, 'occluded': -1.0, 'inCorner': -1.0,
-                     'nearWall': -0.5, 'obstructs': 0.5, 'neighbourCount': -0.3,
-                     'contactCount': -0.3, 'graspFailed': -1.5}
+                     'nearWall': -0.5, 'obstructs': 0.5, 'contactCount': -0.3, 'graspFailed': -1.5}
 
 
 def part_features(engine, part):

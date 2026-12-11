@@ -45,6 +45,9 @@ HELD_PART = 'held_part'
 GRIPPER_LINKS = ('gripper_link', 'gripper_left_finger_link', 'gripper_right_finger_link',
                  'gripper_grasping_frame', 'gripper_tool_link', 'wrist_ft_link', 'wrist_ft_tool_link', 'arm_7_link')
 
+# Times a motion to a named pose is planned before the arm is lifted without collision checks
+NAMED_POSE_ATTEMPTS = 4
+
 
 def pose_to_matrix(pose):
     matrix = np.eye(4)
@@ -126,15 +129,16 @@ class Manipulation(Node):
 
     def go_named(self, name):
         """Motion to a named configuration, or to its holding_poses counterpart while a part is held.
-        An arm left inside a bin (its start state collides with the walls) is first lifted out; if
-        planning still fails, the bins are taken out of the planning scene (they are added again
-        before the next arm motion, pick or place)."""
+        The planner is randomised, so a failed motion is planned again (NAMED_POSE_ATTEMPTS) before the
+        arm is moved without collision checks: an arm left inside a bin (its start state collides with
+        the walls) is then lifted out; if planning still fails, the bins are taken out of the planning
+        scene (they are added again before the next arm motion, pick or place)."""
         if name not in self.named_poses:
             raise ValueError(f'unknown pose {name}')
         if self.holding:
             name = self.holding_poses.get(name, name)
         target = self.named_poses[name]
-        if self.robot.move_joints(target):
+        if any(self.robot.move_joints(target) for _ in range(NAMED_POSE_ATTEMPTS)):
             return True
         self.lift_out()
         if self.robot.move_joints(target):
@@ -196,7 +200,7 @@ class Manipulation(Node):
         done = threading.Event()
         future = self.sim_grasp.call_async(SetBool.Request(data=attach))
         future.add_done_callback(lambda _: done.set())
-        return done.wait(5.0) and future.result().success
+        return done.wait(25.0) and future.result().success
 
     def write_facts(self, facts):
         try:
@@ -320,26 +324,31 @@ class Manipulation(Node):
             outcome.failure_reason = 'plan_failed'
             return False, 'no motion above the part'
         self.feedback(handle, PickPart, f'grasp at {chosen.angle_deg:.0f} deg, clearance {chosen.clearance * 1000:.0f} mm')
+        way_back = [chosen.pregrasp, self.robot.lookup(self.world_frame, self.robot.tip_link)]
         # Each finger joint moves half of the gap between the pads.
         self.robot.set_gripper(chosen.opening / 2)
         self.feedback(handle, PickPart, 'approaching')
         if not self.robot.move_linear([chosen.pregrasp, chosen.pose]):
-            self.retreat()
+            self.retreat(way_back=way_back)
             outcome.failure_reason = 'approach_failed'
             return False, 'straight approach failed'
         self.feedback(handle, PickPart, 'closing the gripper')
         # The fingers close a little narrower than the part; when they stop on it, the gap stays
-        # wider than that. In simulation the part is attached before the fingers close, so the
-        # position-controlled fingers do not push it away.
+        # wider than that. In simulation the part is attached first and the fingers stop next to it;
+        # without a part they stay open, as closed on anything else they would push the robot away.
         closed = max(0.0, chosen.width - self.grasp_params.squeeze)
         attached = self.simulated() and self.set_sim_grasp(True)
-        self.robot.set_gripper(closed / 2, duration_s=2.0)
+        if self.simulated():
+            closed = chosen.width
+        if attached or not self.simulated():
+            self.robot.set_gripper(closed / 2, duration_s=2.0)
         if not self.holding_part(closed, attached):
-            self.retreat(lifts)
+            self.retreat(lifts, way_back)
             outcome.failure_reason = 'empty_grasp'
             return False, 'the fingers closed on nothing'
         self.feedback(handle, PickPart, 'lifting')
-        self.lift_out(lifts)
+        tip_T_part = np.linalg.inv(self.robot.lookup(self.world_frame, self.robot.tip_link)) @ part_pose
+        self.lift_out(lifts, way_back)
         if not self.holding_part(closed, attached):
             self.set_sim_grasp(False)
             self.robot.detach_object(HELD_PART)
@@ -347,7 +356,7 @@ class Manipulation(Node):
             outcome.failure_reason = 'lost'
             return False, 'the part slipped out while lifting'
         self.holding = part
-        self.attach_part(part_pose)
+        self.attach_part(tip_T_part)
         self.feedback(handle, PickPart, 'moving above the table')
         self.go_named('reach')
         return True, f'{part} picked (grasp at {chosen.angle_deg:.0f} deg)'
@@ -384,32 +393,35 @@ class Manipulation(Node):
         direction = np.array([point[0] - base[0], point[1] - base[1], 0.0])
         return direction / max(np.linalg.norm(direction), 1e-6)
 
-    def lift_out(self, paths=()):
+    def lift_out(self, paths=(), way_back=()):
         """Take the gripper up and out of a bin: along the first lift path that can be followed
-        without collisions (the head looks down into the bin, close to the lifted arm), else
-        straight up without collision checks as far as the arm reaches."""
+        without collisions (the head looks down into the bin, close to the lifted arm), else back
+        along the way the gripper came in (way_back, up to its entry pose above the rim), else
+        straight up as far as the arm reaches. The last two are not checked for collisions."""
         for path in paths:
             if self.robot.move_linear(path, avoid_collisions=True, min_fraction=0.9):
                 return True
+        if way_back and self.robot.move_linear(list(way_back), min_fraction=0.9):
+            return True
         try:
             tip = self.robot.lookup(self.world_frame, self.robot.tip_link)
             return self.robot.move_linear([lifted(tip, self.grasp_params.lift_distance)], min_fraction=0.0)
         except Exception:
             return False
 
-    def attach_part(self, part_pose):
+    def attach_part(self, tip_T_part):
         """Attach the bounding box of the held part to the gripper in the planning scene, so that the
-        arm motions keep it clear of the robot and the tables."""
+        arm motions keep it clear of the robot and the tables. tip_T_part: pose of the part in the
+        frame of the tip link."""
         link = self.robot.tip_link
-        box = part_pose.copy()
-        box[:3, 3] = part_pose[:3, :3] @ self.part_box_centre + part_pose[:3, 3]
-        in_link = np.linalg.inv(self.robot.lookup(self.world_frame, link)) @ box
-        if not self.robot.attach_box(HELD_PART, link, in_link, self.part_box_size, GRIPPER_LINKS):
+        box = tip_T_part.copy()
+        box[:3, 3] = tip_T_part[:3, :3] @ self.part_box_centre + tip_T_part[:3, 3]
+        if not self.robot.attach_box(HELD_PART, link, box, self.part_box_size, GRIPPER_LINKS):
             self.get_logger().warn('the held part could not be added to the planning scene')
 
-    def retreat(self, paths=()):
+    def retreat(self, paths=(), way_back=()):
         """Leave the bin, open the gripper and go back to the reach pose."""
-        self.lift_out(paths)
+        self.lift_out(paths, way_back)
         self.set_sim_grasp(False)
         self.robot.detach_object(HELD_PART)
         self.robot.set_gripper(self.gripper_model.max_opening / 2)

@@ -1,5 +1,5 @@
 # Parameters of the reasoning nodes. Empty file names take the files installed with the package
-# (ontology and rules) or the data directory (learned rules, classifier and pick dataset).
+# (ontology and rules) or the data directory (learned rules, classifier and recorded picks).
 reasoner:
   ros__parameters:
     service_name: /bin_picking/reason
@@ -10,6 +10,7 @@ reasoner:
 part_selector:
   ros__parameters:
     service_name: /bin_picking/select_part
+    learn_service: /bin_picking/learn
     outcome_topic: /bin_picking/grasp_outcome
     kb_get_service: /kb/get_fluent_assertions
     kb_update_service: /kb/update_kb

@@ -828,7 +828,7 @@
       </link>
       <pose>-3.49607 -0.472864 0 0 -0 0</pose>
     </model>
-    <!-- Bin-picking setup: source bin with parts on the cafe table, goal bin on the long table -->
+    <!-- Bin-picking setup: source bin on the cafe table (filled by spawn_parts.py), goal bin on the long table -->
     <include>
       <uri>model://blue_bin_medium</uri>
       <name>blue_bin_medium</name>
@@ -838,36 +838,6 @@
       <uri>model://blue_bin_large</uri>
       <name>blue_bin_large</name>
       <pose>1.6540 -2.8440 1.0150 0.0000 0.0000 1.5708</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_1</name>
-      <pose>-0.8550 -1.6170 0.7997 0.0000 0.0000 -1.4457</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_2</name>
-      <pose>-0.9650 -1.6170 0.7997 0.0000 0.0000 -1.5286</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_3</name>
-      <pose>-0.8550 -1.5070 0.7997 0.0000 0.0000 1.6605</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_4</name>
-      <pose>-0.9650 -1.5070 0.7997 0.0000 0.0000 1.5333</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_5</name>
-      <pose>-0.8550 -1.3970 0.7997 0.0000 0.0000 1.6852</pose>
-    </include>
-    <include>
-      <uri>model://alucast_part</uri>
-      <name>alucast_part_6</name>
-      <pose>-0.9650 -1.3970 0.7997 0.0000 0.0000 1.4416</pose>
     </include>
     <!-- Walls of the room (x from -3.5 to 5.5, y from -5 to 3): features for the laser-based SLAM -->
     <model name='room_walls'>

@@ -22,6 +22,7 @@ from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import AnyLaunchDescriptionSource, PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def include(package, launch_file, arguments):
@@ -47,6 +48,11 @@ def generate_launch_description():
         'gzclient': LaunchConfiguration('gzclient'),
         'rviz': 'False',
     })
+
+    # Parts dropped at random poses into the source bin
+    parts = Node(package='tiago_bin_picking', executable='spawn_parts.py', name='part_spawner', output='screen',
+                 parameters=[{'part_count': ParameterValue(LaunchConfiguration('part_count'), value_type=int),
+                              'seed': ParameterValue(LaunchConfiguration('part_seed'), value_type=int)}])
 
     rviz = Node(
         package='rviz2', executable='rviz2', name='rviz2', output='log',
@@ -94,6 +100,10 @@ def generate_launch_description():
                               description='Show RViz with the plans of the base and the arm and the detected parts'),
         DeclareLaunchArgument('monitor', default_value='True',
                               description='Show the behaviour tree and part selection monitor'),
+        DeclareLaunchArgument('part_count', default_value='7',
+                              description='Number of parts dropped into the source bin'),
+        DeclareLaunchArgument('part_seed', default_value='-1',
+                              description='Seed of the random part poses (negative: different in every run)'),
         DeclareLaunchArgument('kb_db_name', default_value='bin_picking_store',
                               description='MongoDB database of the knowledge base'),
         DeclareLaunchArgument('reset_kb', default_value='true',
@@ -105,6 +115,7 @@ def generate_launch_description():
         DeclareLaunchArgument('tree_delay', default_value='60.0',
                               description='Seconds before the tree is started (start_tree:=true)'),
         simulation,
+        parts,
         reset_kb,
         start_kb_after_reset,
         start_kb,
