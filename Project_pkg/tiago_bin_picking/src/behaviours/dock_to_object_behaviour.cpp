@@ -1,3 +1,4 @@
+// Publishes base velocity commands to reach the requested distance and heading relative to the object.
 #include "tiago_bin_picking/behaviours/dock_to_object_behaviour.hpp"
 #include <behaviortree_ros2/plugins.hpp>
 
@@ -163,7 +164,18 @@ void DockToObjectBehaviour::control()
     }
 
     geometry_msgs::msg::Twist command;
-    command.angular.z = limited_command(ANGULAR_GAIN, heading_error, HEADING_TOLERANCE, MIN_ANGULAR_SPEED, MAX_ANGULAR_SPEED);
+    // Correct small offsets by strafing without changing the approach orientation.
+    if (std::abs(heading_error) < MAX_HEADING_WHILE_DRIVING &&
+        this->node->get_parameter("base_type").as_string() == "omni_base")
+    {
+        const double range = this->distance_m + distance_error;
+        command.linear.y = limited_command(LINEAR_GAIN, range * std::sin(heading_error),
+                                           range * std::sin(HEADING_TOLERANCE), MIN_LINEAR_SPEED, MAX_LINEAR_SPEED);
+    }
+    else
+    {
+        command.angular.z = limited_command(ANGULAR_GAIN, heading_error, HEADING_TOLERANCE, MIN_ANGULAR_SPEED, MAX_ANGULAR_SPEED);
+    }
     if (std::abs(heading_error) < MAX_HEADING_WHILE_DRIVING)
     {
         command.linear.x = limited_command(LINEAR_GAIN, distance_error, DISTANCE_TOLERANCE, MIN_LINEAR_SPEED, MAX_LINEAR_SPEED);

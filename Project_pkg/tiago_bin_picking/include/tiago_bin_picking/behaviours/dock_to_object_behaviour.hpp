@@ -18,10 +18,9 @@
 using namespace BT;
 
 /**
- * Final approach to an object after navigation: turns the base towards the object frame and drives
- * straight until the object is at distance_m in front of it. Navigation keeps the base away from
- * the tables, so the last centimetres are covered with this short straight motion, sent to the
- * docking input of the velocity multiplexer.
+ * Final approach after navigation. Both bases turn for large heading errors. For small offsets
+ * the omni base strafes while PMB2 steers. The target is distance_m directly in front of the robot.
+ * Commands go to the docking input of the velocity multiplexer.
  *
  * The position of the object with respect to the base is measured with the simulator (model states of
  * the robot and the object, as for the object frames) while it is available, and with TF otherwise.

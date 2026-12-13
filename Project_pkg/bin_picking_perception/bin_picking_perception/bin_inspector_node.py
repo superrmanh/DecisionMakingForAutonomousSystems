@@ -147,8 +147,11 @@ class BinInspector(Node):
         else:
             raise RuntimeError('no depth frames from the camera')
         stamp = fresh[-1].header.stamp
+        # Camera frames can arrive ahead of TF under simulation load. Keep the image timestamp
+        # and wait for its transform within the original capture budget.
+        remaining = max(0.0, deadline - time.monotonic())
         transform = self.tf_buffer.lookup_transform(self.world_frame, fresh[-1].header.frame_id, Time.from_msg(stamp),
-                                                    timeout=Duration(seconds=1.0))
+                                                    timeout=Duration(seconds=remaining))
         depth = np.nanmedian(np.stack([decode_depth(m) for m in fresh[-count:]]), axis=0) if count > 1 \
             else decode_depth(fresh[-1])
         return depth, transform_to_matrix(transform.transform), stamp

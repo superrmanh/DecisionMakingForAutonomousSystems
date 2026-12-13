@@ -51,6 +51,8 @@ void StatusPublisher::callback(BT::Duration timestamp, const BT::TreeNode& node,
 TreeExecutor::TreeExecutor(const rclcpp::NodeOptions& options)
 : TreeExecutionServer(options)
 {
+    if (!this->node()->has_parameter("base_type"))
+        this->node()->declare_parameter<std::string>("base_type", "pmb2");
     this->structure_pub = this->node()->create_publisher<std_msgs::msg::String>(
         "/bin_picking/bt_structure", rclcpp::QoS(1).transient_local());
     this->status_pub = this->node()->create_publisher<std_msgs::msg::String>("/bin_picking/bt_status", 100);

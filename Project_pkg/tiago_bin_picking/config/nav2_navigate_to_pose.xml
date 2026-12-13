@@ -1,8 +1,8 @@
 
 <!--
   Nav2 navigation tree of the bin-picking task: the default navigate_to_pose_w_replanning_and_recovery
-  tree of nav2_bt_navigator without the BackUp recovery. The base laser only covers the front of the
-  robot and does not see table tops, so backing up blindly can drive the robot under a table.
+  tree of nav2_bt_navigator without the BackUp recovery. Base lasers can miss table tops on either
+  base, so backing up blindly can drive the robot under a table.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">

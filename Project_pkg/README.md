@@ -104,7 +104,12 @@ pgrep -x mongod || mongod --dbpath /data/db --fork --logpath /tmp/mongod.log
 ros2 launch tiago_bin_picking bin_picking.launch.py start_tree:=true
 ```
 
-This starts Gazebo, Nav2 with SLAM, MoveIt, RViz, the knowledge base, all nodes of the project and the
+The main launch defaults to `omni_base`. It loads PAL's `omni_base_2dnav` public simulation profile
+with front and rear costmap scans and a rectangular footprint. SLAM uses the front scan. The local
+planner and velocity smoother allow lateral motion up to 0.25 m/s. Docking can strafe to correct
+small offsets. Pass `base_type:=pmb2` to use the differential base and the local `nav2_params.yaml`.
+
+The command starts Gazebo, Nav2 with SLAM, MoveIt, RViz, the knowledge base, all nodes of the project and the
 monitor window; the task begins after 60 s. The decision tree is trained from the dataset of the package
 the first time, so there is nothing else to prepare.
 
@@ -117,6 +122,7 @@ ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/Execut
 
 | Argument | Default | Meaning |
 |---|---|---|
+| `base_type` | `omni_base` | omnidirectional TIAGo, or `pmb2` for the differential base |
 | `start_tree` | `false` | start the task automatically |
 | `part_count` | `7` | parts dropped into the source bin |
 | `part_seed` | `-1` | seed of the part poses (negative: different in every run) |

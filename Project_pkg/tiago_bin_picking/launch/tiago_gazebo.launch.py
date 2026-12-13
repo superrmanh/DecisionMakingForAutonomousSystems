@@ -144,6 +144,7 @@ def declare_actions(
         pkg_name='tiago_bin_picking',
         paths=['launch', 'navigation.launch.py'],
         launch_arguments={
+            'base_type': launch_args.base_type,
             'slam': launch_args.slam,
             'use_sim_time': LaunchConfiguration('use_sim_time'),
             'rviz': launch_args.rviz,

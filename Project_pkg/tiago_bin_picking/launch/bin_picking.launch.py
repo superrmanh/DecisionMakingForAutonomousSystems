@@ -39,6 +39,7 @@ def generate_launch_description():
     sim_time = {'use_sim_time': 'true', 'world_frame': 'odom'}
 
     simulation = include('tiago_bin_picking', 'tiago_gazebo.launch.py', {
+        'base_type': LaunchConfiguration('base_type'),
         'is_public_sim': 'True',
         'world_name': 'bin_picking_world',
         'navigation': 'True',
@@ -83,7 +84,7 @@ def generate_launch_description():
         include('bin_picking_reasoning', 'reasoning.launch.py', {}),
         include('bin_picking_perception', 'perception.launch.py', sim_time),
         include('bin_picking_manipulation', 'manipulation.launch.py', {**sim_time, 'sim_grasp': 'true'}),
-        include('tiago_bin_picking', 'tree_executor.launch.xml', {}),
+        include('tiago_bin_picking', 'tree_executor.launch.xml', {'base_type': LaunchConfiguration('base_type')}),
     ])
 
     start_tree = TimerAction(
@@ -95,6 +96,7 @@ def generate_launch_description():
             output='screen')])
 
     return LaunchDescription([
+        DeclareLaunchArgument('base_type', default_value='omni_base', choices=['omni_base', 'pmb2']),
         DeclareLaunchArgument('gzclient', default_value='True', description='Show the Gazebo window'),
         DeclareLaunchArgument('rviz', default_value='True',
                               description='Show RViz with the plans of the base and the arm and the detected parts'),

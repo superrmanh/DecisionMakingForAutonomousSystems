@@ -1,6 +1,8 @@
 <launch>
+    <arg name="base_type" default="pmb2"/>
     <node pkg="tiago_bin_picking" exec="tree_executor" output="screen">
         <param from="$(find-pkg-share tiago_bin_picking)/config/tree_config.yaml"/>
         <param name="use_sim_time" value="true"/>
+        <param name="base_type" value="$(var base_type)"/>
     </node>
 </launch>

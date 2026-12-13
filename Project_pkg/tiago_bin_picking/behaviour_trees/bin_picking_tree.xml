@@ -7,8 +7,8 @@
          so the frames keep their place with respect to the robot while it works at a bin. -->
     <BehaviorTree ID="Exploration">
         <Sequence>
-            <!-- The laser only covers the front of the robot and the map only grows when the robot travels: the
-                 robot turns around and backs up, so that the area behind its start pose is mapped as well -->
+            <!-- SLAM uses the front scan on both bases. Turn and back up to map behind the start pose.
+                 The omnidirectional base also uses the rear scan in the navigation costmaps. -->
             <ForceSuccess>
                 <Sequence name="map_surroundings">
                     <SpinBehaviour name="turn_around" action_name="/spin" angle_rad="3.14" />
@@ -71,7 +71,7 @@
         </Sequence>
     </BehaviorTree>
 
-    <!-- Brings the base in front of an object (a bin): a short straight approach when it is already in front
+    <!-- Brings the base in front of an object (a bin): a short docking approach when it is already in front
          of it (possibly backed off), otherwise Nav2 to a pose clear of the table first -->
     <BehaviorTree ID="GoToBin">
         <Sequence>
