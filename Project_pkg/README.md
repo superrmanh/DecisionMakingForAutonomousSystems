@@ -4,10 +4,10 @@
 
 **Videos:**
 
-- Good: 5 of 7 parts delivered (seed 4): _add the YouTube link here_
-- Good: 6 of 7 parts delivered, recovering from failed grasps (seed 0): _add the YouTube link here_
-- Bad: no reachable grasp, nothing delivered (seed 12): _add the YouTube link here_
-- Bad: robot stuck on the bin, run aborted (seed 0, second run): _add the YouTube link here_
+- Good: 5 of 7 parts delivered (seed 4): https://youtu.be/2FqguImu_Ng
+- Good: 6 of 7 parts delivered, recovering from failed grasps (seed 0): https://youtu.be/HEg8ptCmmgo
+- Bad: no reachable grasp, nothing delivered (seed 12): https://youtu.be/bLYJdKEexd8
+- Bad: robot stuck on the bin, run aborted (seed 0, second run): https://youtu.be/pISVl8Lyu9o
 
 `videos/evaluation_results.csv` lists the 140 simulated picks of the evaluation: 103 succeeded (74 %).
 
