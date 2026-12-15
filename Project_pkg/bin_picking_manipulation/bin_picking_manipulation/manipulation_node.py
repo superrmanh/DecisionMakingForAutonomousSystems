@@ -26,12 +26,11 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from ament_index_python.packages import get_package_share_directory
-from std_srvs.srv import SetBool
 import tf2_ros
 
 from bin_picking_interfaces.action import MoveArm, PickPart, PlacePart
 from bin_picking_interfaces.msg import GraspOutcome, PartArray
-from bin_picking_interfaces.srv import FindDropPoint
+from bin_picking_interfaces.srv import FindDropPoint, SimGrasp
 from bin_picking_perception.template import load_template
 from bin_picking_reasoning.knowledge_base import Fact, KnowledgeBase
 from bin_picking_reasoning.predicates import BinGeometry
@@ -101,7 +100,7 @@ class Manipulation(Node):
         self.kb = KnowledgeBase(self)
         callbacks = ReentrantCallbackGroup()
         self.drop_client = self.create_client(FindDropPoint, '/bin_picking/find_drop_point', callback_group=callbacks)
-        self.sim_grasp = (self.create_client(SetBool, self.sim_grasp_service, callback_group=callbacks)
+        self.sim_grasp = (self.create_client(SimGrasp, self.sim_grasp_service, callback_group=callbacks)
                           if self.sim_grasp_service else None)
         self.parts = {}              # bin name -> last PartArray
         self.create_subscription(PartArray, '/bin_picking/parts', self.store_parts, 10, callback_group=callbacks)
@@ -193,14 +192,17 @@ class Manipulation(Node):
         """Whether the Gazebo grasp helper is running."""
         return self.sim_grasp is not None and self.sim_grasp.wait_for_service(timeout_sec=1.0)
 
-    def set_sim_grasp(self, attach):
-        """Attach or release the part between the fingers in the simulator (no-op on a real robot)."""
+    def set_sim_grasp(self, attach, expected_width=0.0):
+        """Attach or release the part between the fingers in the simulator (no-op on a real robot).
+        Returns the width of the attached part between the fingers, or None when there is none."""
         if not self.simulated():
-            return True
+            return None
         done = threading.Event()
-        future = self.sim_grasp.call_async(SetBool.Request(data=attach))
+        future = self.sim_grasp.call_async(SimGrasp.Request(attach=attach, expected_width=expected_width))
         future.add_done_callback(lambda _: done.set())
-        return done.wait(25.0) and future.result().success
+        if done.wait(25.0) and future.result().success and attach:
+            return future.result().width
+        return None
 
     def write_facts(self, facts):
         try:
@@ -334,12 +336,15 @@ class Manipulation(Node):
             return False, 'straight approach failed'
         self.feedback(handle, PickPart, 'closing the gripper')
         # The fingers close a little narrower than the part; when they stop on it, the gap stays
-        # wider than that. In simulation the part is attached first and the fingers stop next to it;
-        # without a part they stay open, as closed on anything else they would push the robot away.
+        # wider than that. In simulation the part is attached first, if it is about as wide between the
+        # fingers as planned, and they close to its width; without a part they stay open, as closed on
+        # anything else they would push the robot away.
         closed = max(0.0, chosen.width - self.grasp_params.squeeze)
-        attached = self.simulated() and self.set_sim_grasp(True)
+        attached = False
         if self.simulated():
-            closed = chosen.width
+            width = self.set_sim_grasp(True, chosen.width)
+            attached = width is not None
+            closed = width if attached else closed
         if attached or not self.simulated():
             self.robot.set_gripper(closed / 2, duration_s=2.0)
         if not self.holding_part(closed, attached):

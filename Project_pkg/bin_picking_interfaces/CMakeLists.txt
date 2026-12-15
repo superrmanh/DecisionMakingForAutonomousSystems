@@ -13,6 +13,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/InspectBin.srv"
   "srv/SelectPart.srv"
   "srv/FindDropPoint.srv"
+  "srv/SimGrasp.srv"
   "action/MoveArm.action"
   "action/PickPart.action"
   "action/PlacePart.action"

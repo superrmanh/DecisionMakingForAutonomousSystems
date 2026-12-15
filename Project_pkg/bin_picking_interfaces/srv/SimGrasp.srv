@@ -1,0 +1,7 @@
+# Simulation only: attach the part between the fingers to the gripper, or release it.
+bool attach                # false releases the held part
+float64 expected_width     # planned width of the part between the finger pads [m]
+---
+bool success
+float64 width              # measured width of the part between the finger pads [m]
+string message
