@@ -38,6 +38,7 @@
   <exec_depend>nav2_common</exec_depend>
   <exec_depend>omni_base_2dnav</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>gazebo_ros</exec_depend>
   <exec_depend>launch_pal</exec_depend>

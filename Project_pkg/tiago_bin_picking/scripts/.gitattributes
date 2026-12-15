@@ -1,3 +1,4 @@
 # Linux executes these scripts directly through /usr/bin/env python3.
 spawn_parts.py text eol=lf
 bt_viewer.py text eol=lf
+start_tree.py text eol=lf

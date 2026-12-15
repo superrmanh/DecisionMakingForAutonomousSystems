@@ -87,13 +87,10 @@ def generate_launch_description():
         include('tiago_bin_picking', 'tree_executor.launch.xml', {'base_type': LaunchConfiguration('base_type')}),
     ])
 
-    start_tree = TimerAction(
-        period=LaunchConfiguration('tree_delay'),
-        condition=IfCondition(LaunchConfiguration('start_tree')),
-        actions=[ExecuteProcess(
-            cmd=['ros2', 'action', 'send_goal', '/behaviour_tree_server',
-                 'btcpp_ros2_interfaces/action/ExecuteTree', '{target_tree: BinPicking}'],
-            output='screen')])
+    start_tree = Node(
+        package='tiago_bin_picking', executable='start_tree.py', name='start_tree', output='screen',
+        parameters=[{'delay': ParameterValue(LaunchConfiguration('tree_delay'), value_type=float)}],
+        condition=IfCondition(LaunchConfiguration('start_tree')))
 
     return LaunchDescription([
         DeclareLaunchArgument('base_type', default_value='omni_base', choices=['omni_base', 'pmb2']),

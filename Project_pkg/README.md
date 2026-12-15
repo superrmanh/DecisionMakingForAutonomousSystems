@@ -61,6 +61,9 @@ call the action server of the behaviour tree from a second terminal:
 ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: BinPicking}"
 ```
 
+**Please wait after the launch:** with `start_tree:=true` the robot starts to move after 60 to 90 s, or later on a
+slow computer. If it has still not moved after 3 minutes, send the command above by hand.
+
 Other arguments: `part_seed:=4` (pose of the parts, random by default), `part_count:=7`, `gzclient:=False`,
 `monitor:=False`, and `tree_delay:=120.0` for a slow computer.
 
