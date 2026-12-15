@@ -111,3 +111,19 @@ git clone https://github.com/BehaviorTree/BehaviorTree.ROS2.git
 git clone https://github.com/alex-mitrevski/ssy236-dependencies.git
 git clone --depth 1 https://github.com/osrf/gazebo_models.git && touch gazebo_models/COLCON_IGNORE
 ```
+
+## Use of AI tools
+
+We used Claude (Anthropic) extensively as a coding assistant: to write and debug code, run the simulation tests,
+and draft this README.
+
+The direction of the project was ours. We chose bin picking as the task and defined its scope: one type of cast
+part, two bins, and a behaviour tree that explores, perceives, reasons, picks and places. We decided to build on an
+existing perception pipeline, to plan the arm motions with MoveIt, and to combine Prolog rules with a decision tree
+learned from the robot's own picks. We also set how strict a simulated grasp must be, kept the decision tree small
+so that its rules stay readable, and asked for an evaluation over many simulated picks. We reviewed the results
+throughout, asked for corrections when the behaviour was not convincing, and chose to report the failure cases
+together with the successful runs.
+
+AI assistance was crucial to this project. Most of the code was written with it: the Prolog rules, the Python nodes,
+the decision tree and its training, and the simulation. It helped us meet all the coding goals of the project.
