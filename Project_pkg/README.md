@@ -4,9 +4,12 @@
 
 **Videos:**
 
-- Most parts delivered (seed 4): _add the YouTube link here_
-- Failed grasps and recovery (seed 0): _add the YouTube link here_
-- No reachable grasp (seed 12): _add the YouTube link here_
+- Good: 5 of 7 parts delivered (seed 4): _add the YouTube link here_
+- Good: 6 of 7 parts delivered, recovering from failed grasps (seed 0): _add the YouTube link here_
+- Bad: no reachable grasp, nothing delivered (seed 12): _add the YouTube link here_
+- Bad: robot stuck on the bin, run aborted (seed 0, second run): _add the YouTube link here_
+
+`videos/evaluation_results.csv` lists the 140 simulated picks of the evaluation: 103 succeeded (74 %).
 
 TIAGo explores a room, infers which bin is full and which one is empty, and moves the parts to the empty
 bin. Prolog rules and a decision tree learned from its own picks decide which part goes next.
@@ -71,7 +74,15 @@ ros2 run bin_picking_reasoning train_part_selector
 
 ## 4. Install everything
 
-For Ubuntu 22.04 with ROS 2 Humble in `/opt/ros/humble`:
+If the workspace already runs the course assignments, this is enough:
+
+```bash
+sudo apt update && sudo apt install -y ros-humble-tiago-navigation ros-humble-nav2-bringup ros-humble-slam-toolbox \
+  swi-prolog-nox python3-scipy python3-sklearn python3-tk
+pip3 install pyswip==0.2.10
+```
+
+Everything from the start, for Ubuntu 22.04 with ROS 2 Humble in `/opt/ros/humble`:
 
 ```bash
 # ROS, Gazebo, Prolog and Python packages
